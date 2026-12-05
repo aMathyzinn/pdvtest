@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paulinho Lanches · Atendimento</title>
+<link rel="stylesheet" href="/css/pos.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img id="logo" src="/assets/branding/paulinho.svg" width="44" height="44" alt=""><strong id="brand-name">Paulinho Lanches</strong></div>
+  <button id="logout" class="quiet top-left" type="button" hidden>Sair</button>
+  <div class="top-right"><span id="connection">Conectando</span><span id="cash-state" class="cash-state" hidden>Consultando caixa</span><span id="clock"></span></div>
+</header>
+<main>
+  <noscript>Ative o JavaScript para acessar o atendimento.</noscript>
+  <p id="startup" class="startup" role="status">Abrindo o sistema…</p>
+  <section id="sign-in" class="sign-in" hidden>
+    <h1>Acesso ao atendimento</h1>
+    <form id="login-form">
+      <label for="username">Usuário</label>
+      <input id="username" name="username" maxlength="40" autocomplete="username" required>
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" maxlength="200" autocomplete="current-password" required>
+      <button class="primary" type="submit" id="login-button">Entrar</button>
+      <p id="login-status" class="warning" role="status"></p>
+    </form>
+  </section>
+  <nav id="navigation" class="navigation" aria-label="Áreas do atendimento" hidden>
+  <button class="quiet" type="button" data-view="pos" aria-pressed="true">Atendimento</button>
+  <button class="quiet" type="button" data-view="open" aria-pressed="false">Comandas</button>
+  <button class="quiet" type="button" data-view="cash" aria-pressed="false" id="cash-nav">Caixa</button>
+  <button class="quiet" type="button" data-view="finance" aria-pressed="false" id="finance-nav" hidden>Gestão</button>
+  <button class="quiet" type="button" data-view="history" aria-pressed="false">Histórico</button>
+  <button class="quiet" type="button" data-view="stock" aria-pressed="false" id="operations-stock" hidden>Estoque</button>
+  <button class="quiet" type="button" data-view="settings" aria-pressed="false" id="operations-settings" hidden>Configurações</button>
+</nav>
+<div id="workspace" hidden>
+    <section class="menu" aria-labelledby="menu-title">
+      <p id="local-mode" class="draft-note" role="status" hidden>Modo local. Novos pedidos serão enviados quando o servidor voltar.</p>
+      <h1 id="menu-title">Cardápio</h1>
+      <div id="categories" class="categories" role="group" aria-label="Categorias"></div>
+      <p id="menu-error" class="warning" role="status"></p>
+      <div id="products" class="products"></div>
+    </section>
+    <button id="counter-launch" class="primary counter-launch" type="button" aria-controls="counter-dock" aria-expanded="false">Pedidos</button>
+    <button id="counter-scrim" class="counter-scrim" type="button" aria-label="Fechar painel de pedidos" tabindex="-1" hidden></button>
+    <aside id="counter-dock" class="counter-dock" aria-label="Painel do balcão">
+      <div class="counter-bar">
+        <div class="counter-tabs" role="group" aria-label="Modo do painel">
+          <button id="counter-orders" type="button" aria-controls="counter-queue" aria-pressed="true">Pedidos <span id="counter-count" class="counter-count">0</span></button>
+          <button id="counter-compose" type="button" aria-controls="counter-editor" aria-pressed="false">Seleção</button>
+        </div>
+        <button id="counter-center" class="quiet counter-center" type="button" aria-controls="counter-dock" aria-pressed="false">Centralizar</button>
+        <button id="counter-close" class="quiet counter-close" type="button">Fechar</button>
+      </div>
+      <p id="draft-status" class="draft-note counter-status" role="status"></p>
+      <section id="counter-queue" class="counter-pane" aria-labelledby="counter-queue-title">
+        <div class="counter-queue-heading"><h2 id="counter-queue-title">Fila do balcão</h2><button id="counter-new" class="primary" type="button">Novo pedido</button></div>
+        <section id="counter-paused" class="counter-paused" aria-label="Seleções guardadas" hidden></section>
+        <div id="counter-queue-list"></div>
+      </section>
+      <section id="counter-editor" class="counter-pane draft" aria-labelledby="draft-title" hidden>
+      <div class="draft-header"><h2 id="draft-title">Novo pedido</h2><button id="clear" class="quiet" type="button" hidden>Limpar</button></div>
+      <div id="current-order" class="draft-note"></div>
+      <button id="counter-identify" class="quiet" type="button" aria-controls="customer-fields" aria-expanded="false">Identificar cliente</button>
+      <div id="customer-fields" hidden>
+        <label for="customer-name">Nome do cliente (opcional)</label><input id="customer-name" maxlength="100">
+        <button class="quiet" id="find-customer" type="button">Clientes</button>
+        <div id="customer-picker" hidden></div>
+        <label for="table-label">Mesa (opcional)</label><input id="table-label" maxlength="30">
+        <label class="check"><input type="checkbox" id="takeaway"> Para viagem</label>
+      </div>
+      <div id="items"></div>
+      <div class="draft-total"><strong>Total estimado</strong><strong id="total">R$ 0,00</strong></div>
+      <button class="primary" id="submit-order" type="button" disabled>Registrar pedido</button>
+      <button class="quiet" type="button" id="new-order" hidden>Novo pedido</button>
+      </section>
+    </aside>
+  </div>
+<section class="operations" id="operations" hidden aria-labelledby="operations-title">
+  <h1 id="operations-title"></h1>
+  <p id="operations-status" role="status"></p>
+  <div id="operations-list"></div>
+</section>
+</main>
+<script src="/js/offline-store.js"></script>
+<script src="/js/cash.js"></script>
+<script src="/js/orders.js"></script>
+<script src="/js/pos.js"></script>
+</body>
+</html>

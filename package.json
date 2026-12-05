@@ -1,0 +1,28 @@
+{
+  "name": "paulinho-lanches",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "init": "node --env-file-if-exists=.env scripts/init.mjs",
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "start:prod": "node --env-file-if-exists=.env server/index.mjs --production",
+    "dev": "node --watch --env-file-if-exists=.env server/index.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "backup": "node --env-file-if-exists=.env scripts/backup.mjs backup",
+    "verify-backup": "node scripts/backup.mjs verify",
+    "restore": "node scripts/backup.mjs restore"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.0",
+    "playwright-core": "^1.65.2",
+    "terser": "^5.51.4"
+  }
+}
