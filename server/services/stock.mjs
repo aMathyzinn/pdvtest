@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { transaction } from '../database/index.mjs';
+import { transaction } from '../database/transaction.mjs';
 import { CashError } from './cash.mjs';
 
 const invalid = message => new CashError(400, 'STOCK_INPUT', message);
@@ -27,10 +27,15 @@ function plan(db, item) {
     if (row.unitCostCents === null) complete = false;
   }
   const entries = [...debits.values()];
-  const thousandths = entries.reduce((sum, row) => sum + BigInt(row.quantityMilli) * BigInt(row.unitCostCents || 0), 0n);
-  const rounded = (thousandths + 500n) / 1000n;
-  if (complete && rounded > BigInt(Number.MAX_SAFE_INTEGER)) throw invalid('As quantidades ou os custos da ficha técnica excedem o limite.');
-  const cost = complete ? Number(rounded) : null;
+  let cents = 0, remainder = 500;
+  if (complete) for (const row of entries) {
+    // Split whole units before multiplying so intermediate thousandths stay exact.
+    const fraction = (row.quantityMilli % 1000) * row.unitCostCents + remainder;
+    cents += Math.floor(row.quantityMilli / 1000) * row.unitCostCents + Math.floor(fraction / 1000);
+    remainder = fraction % 1000;
+    if (!Number.isSafeInteger(cents)) throw invalid('As quantidades ou os custos da ficha técnica excedem o limite.');
+  }
+  const cost = complete ? cents : null;
   return { entries, cost };
 }
 export function stockSummary(db) {

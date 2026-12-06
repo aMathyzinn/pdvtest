@@ -1,5 +1,6 @@
 window.PLAdmin = function (pos) {
   'use strict';
+  var browserStorage = window.PLOffline.storage;
   var api = pos.api, node = pos.node, money = pos.money, panel, status, view, source, tab, request = 0;
   var stockRequest;
   function append(target, tag, value, css) {
@@ -87,15 +88,15 @@ window.PLAdmin = function (pos) {
     var json = JSON.stringify(data), storageKey = 'pl-stock-pending-' + pos.userId();
     var key;
     try {
-      var previous = JSON.parse(localStorage.getItem(storageKey));
+      var previous = JSON.parse(browserStorage().getItem(storageKey));
       if (previous && previous.data === json) key = previous.key;
     } catch (ignore) {}
     if (!key) key = 'stock-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
-    try { localStorage.setItem(storageKey, JSON.stringify({ key: key, data: json })); } catch (ignore) {}
+    try { browserStorage().setItem(storageKey, JSON.stringify({ key: key, data: json })); } catch (ignore) {}
     stockRequest = key;
     save('/admin/stock', data, control, 'POST', key, function () {
       if (stockRequest === key) {
-        try { localStorage.removeItem(storageKey); } catch (ignore) {}
+        try { browserStorage().removeItem(storageKey); } catch (ignore) {}
       }
       load(view, tab);
     });
@@ -164,7 +165,7 @@ window.PLAdmin = function (pos) {
       if (!item.id) return;
       if (item.image) {
         var preview = append(editor,'img',undefined,'asset-preview');
-        preview.src = item.image;
+        preview.src = window.PLPortable ? window.PLPortable.image(item.image) : item.image;
         preview.alt = 'Imagem atual de ' + item.name;
       }
       upload(editor,'product',function () { return item.id; });
@@ -190,7 +191,7 @@ window.PLAdmin = function (pos) {
     reset = checkbox(body,'Usar a logo inicial');
     var preview = append(target,'img',undefined,'asset-preview');
     preview.alt = 'Logo atual';
-    preview.src = data.settings.brand_logo;
+    preview.src = window.PLPortable ? window.PLPortable.image(data.settings.brand_logo) : data.settings.brand_logo;
     upload(target,'brand',function () { return null; });
   }
   function users(data,target) {
@@ -215,6 +216,7 @@ window.PLAdmin = function (pos) {
     render();
   }
   function backupPanel(target) {
+    if (window.PLPortable) return window.PLPortable.backupControls(target, false);
     var ticket = request;
     form(target,'Cópia do banco','Gerar backup agora',function (control) { save('/admin/backups',{},control); });
     api('GET','/admin/backups',null,function (code,data) {

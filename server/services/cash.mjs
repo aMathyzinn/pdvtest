@@ -1,5 +1,7 @@
+import { businessDate } from './business-time.mjs';
+export { businessDate };
 import { createHash } from 'node:crypto';
-import { transaction } from '../database/index.mjs';
+import { transaction } from '../database/transaction.mjs';
 
 export class CashError extends Error {
   constructor(status, code, message) {
@@ -17,13 +19,6 @@ export function requireSession(db, declared) {
   const active = activeSession(db);
   if (!active || declared !== active) throw cashConflict('Confira qual caixa está aberto antes de confirmar.');
   return active;
-}
-const formatter = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
-});
-export function businessDate(value = new Date()) {
-  const parts = Object.fromEntries(formatter.formatToParts(value).map(({ type, value }) => [type, value]));
-  return parts.year + '-' + parts.month + '-' + parts.day;
 }
 export function dateInput(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '2000-01-01' || value > '2199-12-31') {

@@ -15,14 +15,26 @@
     "test": "node --test",
     "backup": "node --env-file-if-exists=.env scripts/backup.mjs backup",
     "verify-backup": "node scripts/backup.mjs verify",
-    "restore": "node scripts/backup.mjs restore"
+    "restore": "node scripts/backup.mjs restore",
+    "build:portable": "node scripts/build-portable.mjs",
+    "test:portable": "npm run build:portable && node scripts/smoke-portable.mjs"
   },
   "dependencies": {
     "express": "^5.3.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@babel/preset-env": "^7.29.17",
     "acorn": "^8.19.0",
+    "buffer": "^6.0.3",
+    "core-js": "^3.51.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.3",
+    "js-sha256": "^1.1.0",
+    "moment-timezone": "^0.6.6",
     "playwright-core": "^1.65.2",
+    "scrypt-js": "^3.0.1",
+    "sql.js": "1.10.3",
     "terser": "^5.51.4"
   }
 }

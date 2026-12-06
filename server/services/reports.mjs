@@ -1,7 +1,7 @@
+import { businessHour } from './business-time.mjs';
 import { businessDate, CashError, dateInput, methods } from './cash.mjs';
 
 const DAY = 86400000;
-const hourFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' });
 const dateAt = key => Date.parse(key + 'T00:00:00Z');
 const keyAt = instant => new Date(instant).toISOString().slice(0, 10);
 
@@ -118,7 +118,7 @@ function range(db, start, end, breakdown) {
     add(days, businessDate(date), total);
     if (!orderDates.has(row.orderId) || orderDates.get(row.orderId) > date) orderDates.set(row.orderId, date);
   }
-  for (const date of orderDates.values()) add(hours, hourFormatter.format(date), 1);
+  for (const date of orderDates.values()) add(hours, businessHour(date), 1);
   for (const addon of db.prepare(`SELECT a.name,COUNT(*) AS quantity FROM order_item_addons a JOIN order_items i ON i.id=a.item_id
     WHERE i.status!='cancelled' AND i.created_at>=? AND i.created_at<? GROUP BY a.name`).all(begin, stop)) addons.set(addon.name, addon.quantity);
   const payments = methods.map(method => {

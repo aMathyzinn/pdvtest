@@ -1,19 +1,20 @@
 window.PLOffline = (function () {
   'use strict';
+  function browserStorage() { return window.PLPortable ? window.PLPortable.storage : localStorage; }
   var prefix = 'pl-offline-v1-';
   function get(key) {
-    try { return JSON.parse(localStorage.getItem(prefix + key)); } catch (ignore) { return null; }
+    try { return JSON.parse(browserStorage().getItem(prefix + key)); } catch (ignore) { return null; }
   }
   function put(key, value) {
-    try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; } catch (ignore) { return false; }
+    try { browserStorage().setItem(prefix + key, JSON.stringify(value)); return true; } catch (ignore) { return false; }
   }
   function forget() {
     var session = get('user');
     try {
-      localStorage.removeItem(prefix + 'user');
+      browserStorage().removeItem(prefix + 'user');
       if (session && session.id) {
-        localStorage.removeItem(prefix + 'menu-' + session.id);
-        localStorage.removeItem(prefix + 'counter-' + session.id);
+        browserStorage().removeItem(prefix + 'menu-' + session.id);
+        browserStorage().removeItem(prefix + 'counter-' + session.id);
       }
     } catch (ignore) {}
   }
@@ -61,7 +62,7 @@ window.PLOffline = (function () {
     });
   }
   return {
-    open: open, remember: remember, forget: forget, saveMenu: saveMenu, saveCounter: saveCounter,
+    storage: browserStorage, open: open, remember: remember, forget: forget, saveMenu: saveMenu, saveCounter: saveCounter,
     counter: function (id) {
       var result = get('counter-' + id);
       return result && Array.isArray(result.orders) ? result : null;

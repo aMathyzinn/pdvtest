@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { transaction } from '../database/index.mjs';
+import { transaction } from '../database/transaction.mjs';
 import { mutateOrder, OrderError, orderDetail, orderList } from '../services/orders.mjs';
 
 export function orderRoutes(db) {

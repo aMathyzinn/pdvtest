@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { transaction } from '../database/index.mjs';
+import { transaction } from '../database/transaction.mjs';
 import { activeSession, cashSummary, requireSession, methods } from './cash.mjs';
 import { ensurePendingStock, consumePrepared } from './stock.mjs';
 

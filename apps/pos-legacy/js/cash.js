@@ -1,5 +1,6 @@
 window.PLCash = function (pos) {
   'use strict';
+  var browserStorage = window.PLOffline.storage;
   var node = pos.node, api = pos.api, money = pos.money, user, session = null;
   var view, sequence = 0, sent, busy = false;
   var methods = { cash: 'Dinheiro', pix: 'PIX', debit: 'Débito', credit: 'Crédito' };
@@ -17,7 +18,16 @@ window.PLCash = function (pos) {
   }
   function link(target, label, url) {
     var element = node('a', 'quiet export-link', label);
-    element.href = '/api/v1' + url;
+    if (window.PLPortable) {
+      element.href = '#';
+      element.onclick = function (event) {
+        event.preventDefault();
+        api('GET', url, null, function (code, data) {
+          if (code !== 200) return status(pos.message(data, 'Falha ao exportar.'));
+          window.PLPortable.download(data, url.split('?')[0].split('/').pop(), 'text/csv;charset=utf-8');
+        });
+      };
+    } else element.href = '/api/v1' + url;
     target.appendChild(element);
   }
   function form(target, title, submitLabel, handler) {
@@ -72,8 +82,8 @@ window.PLCash = function (pos) {
   }
   function persist() {
     try {
-      if (sent) localStorage.setItem(requestKey(), JSON.stringify(sent));
-      else localStorage.removeItem(requestKey());
+      if (sent) browserStorage().setItem(requestKey(), JSON.stringify(sent));
+      else browserStorage().removeItem(requestKey());
     } catch (ignore) {}
     updateRetry();
   }
@@ -373,7 +383,7 @@ window.PLCash = function (pos) {
     signIn: function (operator) {
       user = operator;
       retryStatus.textContent = '';
-      try { sent = JSON.parse(localStorage.getItem(requestKey())); } catch (ignore) { sent = null; }
+      try { sent = JSON.parse(browserStorage().getItem(requestKey())); } catch (ignore) { sent = null; }
       updateRetry();
       byId('cash-state').hidden = false;
       byId('finance-nav').hidden = user.role !== 'admin';

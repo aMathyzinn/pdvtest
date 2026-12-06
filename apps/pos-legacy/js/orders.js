@@ -1,6 +1,7 @@
 /* global localStorage */
 window.PLOrders = function (pos) {
   'use strict';
+  var browserStorage = window.PLOffline.storage;
   var node = pos.node, api = pos.api, money = pos.money;
   var finance = window.PLCash(pos), admin, adminLoading;
   var user, view = 'pos', selected, customerId, busy = false, pending, hasDraft = false;
@@ -45,10 +46,10 @@ window.PLOrders = function (pos) {
     if (!user) return;
     var prefix = queueKey(), list = [];
     try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var name = localStorage.key(i);
+      for (var i = 0; i < browserStorage().length; i++) {
+        var name = browserStorage().key(i);
         if (name && name.indexOf(prefix) === 0) {
-          var item = JSON.parse(localStorage.getItem(name));
+          var item = JSON.parse(browserStorage().getItem(name));
           if (item && item.key === name.slice(prefix.length) && item.data && Array.isArray(item.data.items)) list.push(item);
         }
       }
@@ -70,10 +71,10 @@ window.PLOrders = function (pos) {
   function saveQueue(next) {
     try {
       next.forEach(function (entry) {
-        if (!queue.some(function (waiting) { return waiting.key === entry.key; })) localStorage.setItem(queueKey() + entry.key, JSON.stringify(entry));
+        if (!queue.some(function (waiting) { return waiting.key === entry.key; })) browserStorage().setItem(queueKey() + entry.key, JSON.stringify(entry));
       });
       queue.forEach(function (entry) {
-        if (!next.some(function (waiting) { return waiting.key === entry.key; })) localStorage.removeItem(queueKey() + entry.key);
+        if (!next.some(function (waiting) { return waiting.key === entry.key; })) browserStorage().removeItem(queueKey() + entry.key);
       });
     } catch (ignore) { notice('O navegador não conseguiu guardar a fila. Preserve o pedido aberto.'); return false; }
     readQueue();
@@ -82,7 +83,7 @@ window.PLOrders = function (pos) {
   function enqueue(id, data) {
     var entry = { key: key(), id: id, data: data, at: Date.now() };
     if (!saveQueue(queue.concat([entry]))) {
-      if (window.navigator.onLine !== false && !pending) send('order', id, data, null, true);
+      if ((window.PLPortable || window.navigator.onLine !== false) && !pending) send('order', id, data, null, true);
       return;
     }
     var current = selected;
@@ -179,8 +180,8 @@ window.PLOrders = function (pos) {
   }
   function remember() {
     try {
-      if (pending) localStorage.setItem(pendingKey(), JSON.stringify(pending));
-      else localStorage.removeItem(pendingKey());
+      if (pending) browserStorage().setItem(pendingKey(), JSON.stringify(pending));
+      else browserStorage().removeItem(pendingKey());
     } catch (ignore) {}
     queueButton();
   }
@@ -257,10 +258,10 @@ window.PLOrders = function (pos) {
   function setSelected(order) {
     selected = order;
     try {
-      if (order) localStorage.setItem('pl-order-selection-' + user.id, JSON.stringify({
+      if (order) browserStorage().setItem('pl-order-selection-' + user.id, JSON.stringify({
         id: order.id, version: order.version, customerName: order.customerName, tableLabel: order.tableLabel, takeaway: order.takeaway
       }));
-      else localStorage.removeItem('pl-order-selection-' + user.id);
+      else browserStorage().removeItem('pl-order-selection-' + user.id);
     } catch (ignore) {}
     byId('draft-title').textContent = order ? 'Comanda #' + order.id : 'Novo pedido';
     byId('current-order').textContent = order ? 'Adicionando itens' + identityLabel(order) : '';
@@ -592,7 +593,7 @@ window.PLOrders = function (pos) {
       id: key(), order: selected, snapshot: snapshot, quantity: quantity,
       name: name, table: table, takeaway: takeaway, customerId: customerId
     });
-    try { localStorage.setItem(pausedKey(), JSON.stringify(next)); }
+    try { browserStorage().setItem(pausedKey(), JSON.stringify(next)); }
     catch (ignore) {
       if (next.length || pausedDrafts.length) { notice('O navegador não conseguiu guardar a seleção atual.'); return; }
     }
@@ -1015,23 +1016,23 @@ window.PLOrders = function (pos) {
       user = operator;
       if (!local) finance.signIn(operator);
       try {
-        pending = JSON.parse(localStorage.getItem(pendingKey()));
-        var previousQueue = JSON.parse(localStorage.getItem(queueKey().slice(0,-1))) || [];
+        pending = JSON.parse(browserStorage().getItem(pendingKey()));
+        var previousQueue = JSON.parse(browserStorage().getItem(queueKey().slice(0,-1))) || [];
         if (Array.isArray(previousQueue) && previousQueue.length) {
-          previousQueue.forEach(function (entry) { localStorage.setItem(queueKey() + entry.key, JSON.stringify(entry)); });
-          localStorage.removeItem(queueKey().slice(0,-1));
+          previousQueue.forEach(function (entry) { browserStorage().setItem(queueKey() + entry.key, JSON.stringify(entry)); });
+          browserStorage().removeItem(queueKey().slice(0,-1));
         }
         readQueue();
       } catch (ignore) { pending = null; queue = []; }
       resetIdentity();
       pausedDrafts = [];
       counterVersion = null;
-      try { pausedDrafts = JSON.parse(localStorage.getItem(pausedKey())) || []; } catch (ignore) {}
+      try { pausedDrafts = JSON.parse(browserStorage().getItem(pausedKey())) || []; } catch (ignore) {}
       if (!Array.isArray(pausedDrafts)) pausedDrafts = [];
       renderPaused();
       setCounterPane('queue');
       var restored = null;
-      try { restored = JSON.parse(localStorage.getItem('pl-order-selection-' + user.id)); } catch (ignore) {}
+      try { restored = JSON.parse(browserStorage().getItem('pl-order-selection-' + user.id)); } catch (ignore) {}
       setSelected(restored);
       pos.visible('navigation', true);
       setLocalAccess(local);

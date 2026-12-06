@@ -1,5 +1,13 @@
 # Instalação e acesso pelo tablet
 
+## Publicação portátil
+
+Na Vercel o comando é `npm run build:portable` e a saída é `dist/portable`. O build inclui o cardápio, as migrações e o motor SQLite em JavaScript. Login, pedidos, preparo, pagamentos, configurações e relatórios executam no navegador. As gravações confirmadas ficam em `localStorage`, com transações de IndexedDB coordenando as abas do mesmo perfil. O site não requer variáveis de ambiente.
+
+Exporte o banco em Configurações → Backups antes de trocar de domínio, apagar os dados do site ou mudar de aparelho. Para restaurar sobre um caixa existente, entre como administrador. Após a restauração, entre com uma conta presente no backup. Guarde o arquivo em um local privado, pois contém os registros do estabelecimento.
+
+As instruções seguintes descrevem a instalação com servidor compartilhado na rede do quiosque.
+
 ## Criar a primeira conta
 
 Execute na raiz após `npm ci`. Escolha uma senha exclusiva com 12 a 200 caracteres. O provisionamento é feito no computador servidor.

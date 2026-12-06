@@ -1,8 +1,6 @@
 import { createHash } from 'node:crypto';
-import { stat } from 'node:fs/promises';
 import { Router } from 'express';
-import { transaction } from '../database/index.mjs';
-import { backupPath, listBackups, makeBackup } from '../services/backups.mjs';
+import { transaction } from '../database/transaction.mjs';
 import { CashError } from '../services/cash.mjs';
 import { hashPassword, validPassword, validUsername } from '../services/auth.mjs';
 import { stockAction, stockSummary } from '../services/stock.mjs';
@@ -147,17 +145,6 @@ export function adminRoutes(db) {
   router.post('/admin/stock', (req,res) => {
     try { res.json(stockAction(db,req.user,req.body,req.get('Idempotency-Key'))); }
     catch (error) { if (error.errcode === 2067) throw conflict('Nome já cadastrado.'); throw error; }
-  });
-  router.get('/admin/backups', async (req,res) => res.json({ backups: await listBackups() }));
-  router.post('/admin/backups', async (req,res) => {
-    const name = await makeBackup(db);
-    audit(db,req.user,'backup.create',name);
-    res.json({ name });
-  });
-  router.get('/admin/backups/:name', async (req,res) => {
-    const path = backupPath(req.params.name);
-    if (!path || !(await stat(path).catch(() => null))?.isFile()) throw new CashError(404,'BACKUP','Backup não encontrado.');
-    res.download(path,req.params.name);
   });
   return router;
 }

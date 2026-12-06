@@ -2,6 +2,7 @@ import express from 'express';
 import { orderRoutes } from './routes/orders.mjs';
 import { OrderError } from './services/orders.mjs';
 import { cashRoutes } from './routes/cash.mjs';
+import { backupRoutes } from './routes/backups.mjs';
 import { adminRoutes, mediaRoute } from './routes/admin.mjs';
 import { CashError } from './services/cash.mjs';
 import { existsSync } from 'node:fs';
@@ -11,8 +12,7 @@ import { publicUser, randomToken, sessionMs, tokenHash, validPassword, validUser
 
 const api = '/api/v1';
 const cookieName = 'pl_session';
-const productsQuery = `SELECT p.id,p.sku,p.category_id AS categoryId,p.name,p.price_cents AS priceCents,
-  p.active,p.favorite,i.url AS image FROM products p LEFT JOIN product_images i ON i.product_id=p.id`;
+import { productsQuery, readMenu } from './services/menu.mjs';
 
 function error(res, status, code, message) {
   return res.status(status).json({ error: { code, message } });
@@ -101,15 +101,7 @@ export function createApp(db, { publicOrigin, secure = false, production = false
     res.clearCookie(cookieName, cookie).json({ ok: true });
   });
   app.get(api + '/menu', (req, res) => {
-    const settings = Object.fromEntries(db.prepare('SELECT key,value FROM settings').all().map(({key,value}) => [key,value]));
-    res.json({
-      settings,
-      categories: db.prepare('SELECT id,name FROM categories ORDER BY position,id').all(),
-      products: db.prepare(productsQuery + ' WHERE p.active=1 ORDER BY p.id').all(),
-      addons: db.prepare('SELECT id,name,price_cents AS priceCents FROM addons WHERE active=1 ORDER BY id').all(),
-      modifiers: db.prepare('SELECT id,product_id AS productId,name FROM product_modifiers WHERE active=1 ORDER BY name').all(),
-      productAddons: db.prepare('SELECT product_id AS productId,addon_id AS addonId FROM product_addons').all()
-    });
+    res.json(readMenu(db));
   });
 
   app.use(api + '/admin', (req, res, next) => {
@@ -122,6 +114,7 @@ export function createApp(db, { publicOrigin, secure = false, production = false
   app.use(api, orderRoutes(db));
   app.use(api, cashRoutes(db));
   app.use(api, adminRoutes(db));
+  app.use(api, backupRoutes(db));
   app.use(api, (req, res) => error(res, 404, 'ROUTE', 'Recurso indisponível.'));
 
   app.get('/assets/uploads/:id', (req,res) => mediaRoute(db,req,res));

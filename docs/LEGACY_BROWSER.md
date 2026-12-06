@@ -1,5 +1,7 @@
 # Android 4.4.4
 
+O build portátil publicado na Vercel usa SQLite compilado para JavaScript e armazena o banco no próprio navegador. Requer localStorage, sessionStorage, IndexedDB, arrays tipados e geração de números aleatórios pelo navegador. A verificação do JavaScript gerado inclui análise como ES5. O fluxo com servidor e fila de sincronização descrito abaixo se aplica à instalação em rede local.
+
 Alvo conservador: Chromium 30. A documentação do Chromium lista 30 para o WebView inicial do KitKat e 33 para a atualização do Android 4.4.3. A versão do navegador OEM será confirmada no SM-T560. [WebView FAQ](https://github.com/GoogleChrome/developer.chrome.com/blob/main/site/en/docs/multidevice/webview/index.md#webview-faq)
 
 O cliente usa ES5, XMLHttpRequest, JSON, DOM e LocalStorage com tratamento de erros. A largura adapta-se ao viewport CSS. O layout usa inline-block e posicionamento fixo no tablet. Mídias estáticas usam cache HTTP. A sessão e os dados da API exigem a rede local. Com a aplicação e o cardápio já abertos, o terminal permite selecionar e enfileirar pedidos durante a queda. Os pedidos ainda sem número confirmado ficam no terminal até o servidor recebê-los. O painel de cozinha depende da conexão com o servidor. Envio de imagens depende de seletor de arquivos e FileReader, por isso pode ser feito pela gestão em um navegador moderno.

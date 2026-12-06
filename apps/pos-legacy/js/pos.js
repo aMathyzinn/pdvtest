@@ -1,5 +1,11 @@
 (function () {
   'use strict';
+  var browserStorage = window.PLOffline.storage;
+  var portable = window.PLPortable;
+  if (document.body.getAttribute('data-portable') && !portable) {
+    document.getElementById('startup').textContent = 'Falha ao carregar o PDV local. Recarregue a página.';
+    return;
+  }
   var localMode = false, reconnecting = false, offline = window.PLOffline;
   var menu, csrf, user, category = 'all', draft = {}, custom = {}, badges = {}, busy = false, sales;
   function byId(id) { return document.getElementById(id); }
@@ -18,10 +24,11 @@
   }
   function state(online) {
     var indicator = byId('connection');
-    indicator.textContent = localMode ? 'Modo local' : (online ? 'Conectado' : 'Sem conexão');
+    indicator.textContent = portable ? 'Neste aparelho' : localMode ? 'Modo local' : (online ? 'Conectado' : 'Sem conexão');
     indicator.className = online && !localMode ? 'online' : 'offline';
   }
   function api(method, path, data, callback, key) {
+    if (portable) return portable.api(method, path, data, callback, key);
     var xhr = new XMLHttpRequest(), called = false;
     function done() {
       if (called) return;
@@ -60,15 +67,15 @@
   function loadDraft() {
     custom = {};
     try {
-      draft = JSON.parse(localStorage.getItem(draftKey())) || {};
-      custom = JSON.parse(localStorage.getItem(draftKey() + '-custom')) || {};
+      draft = JSON.parse(browserStorage().getItem(draftKey())) || {};
+      custom = JSON.parse(browserStorage().getItem(draftKey() + '-custom')) || {};
     } catch (ignore) { draft = {}; custom = {}; }
     if (!draft || Object.prototype.toString.call(draft) !== '[object Object]') draft = {};
   }
   function saveDraft() {
     try {
-      localStorage.setItem(draftKey(), JSON.stringify(draft));
-      localStorage.setItem(draftKey() + '-custom', JSON.stringify(custom));
+      browserStorage().setItem(draftKey(), JSON.stringify(draft));
+      browserStorage().setItem(draftKey() + '-custom', JSON.stringify(custom));
       byId('draft-status').textContent = '';
     } catch (ignore) {
       byId('draft-status').textContent = 'O navegador não conseguiu guardar o rascunho. Mantenha esta tela aberta.';
@@ -78,7 +85,7 @@
   function showMenu(data) {
     menu = data;
     byId('brand-name').textContent = data.settings.brand_name;
-    if (/^\/assets\//.test(data.settings.brand_logo)) byId('logo').src = data.settings.brand_logo;
+    if (/^\/assets\//.test(data.settings.brand_logo)) byId('logo').src = portable ? portable.image(data.settings.brand_logo) : data.settings.brand_logo;
     renderMenu();
     renderDraft();
   }
@@ -88,6 +95,10 @@
     csrf = session.csrf || null;
     if (!localMode) offline.remember(user);
     loadDraft();
+    if (portable && byId('portable-setup')) {
+      location.reload();
+      return;
+    }
     visible('sign-in', false);
     visible('startup', false);
     visible('logout', !localMode);
@@ -170,7 +181,7 @@
       button.setAttribute('data-product', item.id);
       button.setAttribute('aria-label', 'Adicionar ' + item.name + ', ' + money(item.priceCents));
       if (item.image && /^\/assets\//.test(item.image)) {
-        image.src = item.image;
+        image.src = portable ? portable.image(item.image) : item.image;
         image.alt = '';
         image.onerror = function () { image.hidden = true; };
         button.appendChild(image);
@@ -271,6 +282,7 @@
     busy = byId('login-button').disabled = true;
     byId('login-status').textContent = 'Verificando acesso…';
     api('POST', '/session', {
+      brand: byId('setup-brand') && byId('setup-brand').value,
       username: byId('username').value.toLowerCase().replace(/^\s+|\s+$/g, ''),
       password: byId('password').value
     }, function (status, result) {
@@ -333,6 +345,22 @@
   api('GET', '/session', null, function (status, result) {
     if (status === 200) openSession(result);
     else {
+      if (portable) {
+        loggedOut();
+        var setup = byId('portable-setup');
+        if (result.first && !setup) {
+          byId('sign-in').querySelector('h1').textContent = 'Configurar este aparelho';
+          setup = node('div'); setup.id = 'portable-setup';
+          var label = node('label', '', 'Nome do estabelecimento');
+          var brand = node('input'); brand.id = 'setup-brand'; brand.value = 'Paulinho Lanches'; brand.maxLength = 60; brand.required = true;
+          label.appendChild(brand); setup.appendChild(label);
+          byId('login-form').insertBefore(setup, byId('login-form').firstChild);
+          byId('login-button').textContent = 'Criar conta e abrir PDV';
+          byId('login-status').textContent = 'Crie o primeiro administrador com uma senha de pelo menos 12 caracteres.';
+          portable.backupControls(byId('sign-in'), true);
+        } else if (status !== 401) byId('login-status').textContent = message(result, 'Armazenamento indisponível.');
+        return;
+      }
       var cached = (status === 0 || status >= 500) && offline.open();
       if (cached) { openSession(cached, cached.menu); return; }
       loggedOut();

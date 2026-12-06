@@ -1,8 +1,14 @@
 # Paulinho Lanches
 
-PDV local para o quiosque Paulinho Lanches. O sistema integra atendimento, comandas simultâneas, cozinha, histórico, pagamentos, caixa, despesas, relatórios, estoque e backups. Gestão, estoque e configurações exigem perfil administrativo. O servidor fica no computador do quiosque e os terminais o acessam pela rede local.
+PDV para atendimento, comandas, cozinha, pagamentos, caixa, despesas, relatórios e estoque. Na Vercel, cada navegador mantém os dados do próprio estabelecimento.
 
-## Começar
+## Usar na Vercel
+
+Importe o repositório na Vercel e publique. O `vercel.json` seleciona o build portátil e a pasta `dist/portable`. Abra o endereço do site, informe o nome do estabelecimento, crie a conta administrativa e abra o caixa. O cardápio inicial acompanha a publicação.
+
+Use **Configurações → Backups → Exportar backup** para guardar o banco fora do navegador. No primeiro acesso em outro aparelho, escolha **Restaurar backup do PDV** e entre com a conta do backup. Navegadores, perfis e domínios diferentes têm caixas independentes. Limpar os dados do site remove o banco local. O backup contém as operações confirmadas e os cadastros. Rascunhos e operações ainda na fila pertencem ao navegador de origem.
+
+## Usar o servidor da rede local
 
 Com Node.js 24 LTS (24.15 ou superior), na raiz do projeto:
 

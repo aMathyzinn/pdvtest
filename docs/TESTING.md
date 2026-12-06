@@ -1,5 +1,7 @@
 # Testes e desempenho
 
+`npm run test:portable` gera o site estático e testa o primeiro acesso, venda, preparo, recebimento, estorno, fechamento, recarga, restauração e falha de armazenamento em perfis temporários de Chrome. Use `CHROME_PATH` para indicar outro executável Chromium. O teste bloqueia as requisições à API.
+
 `npm test` executa testes em um SQLite temporário. Para incluir o teste com toque, defina `PLAYWRIGHT_CHROMIUM_EXECUTABLE` com o caminho do Chromium ou Chrome instalado. Opcionalmente, defina `PL_TEST_SCREENSHOTS` com o caminho de uma pasta existente para salvar capturas do tablet e do celular.
 
 O teste de navegador cobre login, categorias, adição por toque, total de R$ 35,00, persistência do rascunho após recarga, centralização da marca e ausência de rolagem horizontal em viewport móvel.
